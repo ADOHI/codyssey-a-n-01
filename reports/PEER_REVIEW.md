@@ -1,6 +1,6 @@
 # A-N-01 동료평가 문항별 가이드
 
-코디세이 A-N-01 동료평가의 14개 문항을 순서대로 정리했다. **답변**은 바로 말하고, **보여 줄 것**은 화면에 띄우면 된다. 코드나 숫자의 근거를 더 물으면 **코드와 자세한 근거**를 펼친다. 구현에 AI를 사용했고, 직접 한 작업은 실제 경험대로 설명한다.
+코디세이 A-N-01 동료평가의 14개 문항을 순서대로 정리했다. 각 문항의 인용문은 구두 답변 예시다. 바로 아래 링크에서 해당 기록을 열 수 있다. 코드나 숫자의 근거를 더 물으면 **코드와 자세한 근거**를 펼친다. 구현에 AI를 사용했고, 직접 한 작업은 실제 경험대로 설명한다.
 
 **프로젝트 한 문장** · 장면 브리프와 버전별 설정으로 Pillow 후보 18장을 만들고, 자동 검사와 이미지 검수 기록을 합쳐 장면마다 최종 카드 한 장씩을 고른다.
 
@@ -8,14 +8,14 @@
 
 ### 1. 장면 브리프 6건과 프롬프트 세 버전은 어디에 있나요?
 
-**답변** · “프롬프트는 저장소의 `prompts/` 폴더에 `v1.txt`, `v2.txt`, `v3.txt`로 있습니다. 장면 6개의 브리프는 `fixtures/t01_briefs.json`에 있습니다.”
+> 프롬프트 세 개는 `prompts/` 폴더의 `v1.txt`, `v2.txt`, `v3.txt`입니다. 각 파일에서 `[render]` 아래를 보면 v1은 외곽선이 0이고 v2는 4픽셀입니다. 필수 아이콘이 배경에서 더 잘 보이도록 바꾼 겁니다. v3는 여기에 왼쪽 위 조명과 종이 질감을 더했습니다. 변경 이유는 같은 폴더의 `CHANGES.md`에 있습니다.
+>
+> 장면 6개의 요구사항은 `fixtures/t01_briefs.json`에 있습니다. 예를 들어 `scene_04`를 보면 장면 이름은 사막 관측소, 중심 도형은 아치입니다. 필수 요소인 망원경과 돔은 삼각형과 원으로 표시하고, 실제 로고와 워터마크는 금지합니다. 그 아래에 색상·조명·구도·재질 규칙까지 있습니다.
 
 **보여 줄 것** · [v1 설정](../prompts/v1.txt#L3-L7) · [v2 설정](../prompts/v2.txt#L3-L7) · [v3 설정](../prompts/v3.txt#L3-L8) · [장면 브리프](../fixtures/t01_briefs.json) · [버전별 변경표](../prompts/CHANGES.md#L3-L9).
 
 <details>
 <summary>코드와 자세한 근거</summary>
-
-**추가로 열어 볼 곳** · [`prompts/v1.txt`](../prompts/v1.txt#L3-L7) → [`prompts/v2.txt`](../prompts/v2.txt#L3-L7) → [`prompts/v3.txt`](../prompts/v3.txt#L3-L8). 링크를 열고 `[render]` 아래 줄을 보여 준다.
 
 | 화면에서 짚을 값 | [v1](../prompts/v1.txt#L3-L7) | [v2](../prompts/v2.txt#L3-L7) | [v3](../prompts/v3.txt#L3-L8) |
 | --- | --- | --- | --- |
@@ -31,14 +31,14 @@
 
 ### 2. 후보 PNG 18장과 매니페스트 18건은 어떻게 대응하나요?
 
-**답변** · “장면 6개를 세 번씩 그려서 PNG가 18장입니다. 생성 목록에도 18줄의 기록이 있고, 후보 ID와 `.png` 파일 이름이 서로 맞습니다.”
+> PNG 한 장마다 생성 목록인 매니페스트에 기록이 하나씩 있습니다. 6개 장면에 3개 버전씩이어서 파일도 18개, 기록도 18건입니다. 예를 들어 `scene_04__prompt_v3` 기록의 `filename`을 따라가면 같은 이름의 사막 관측소 v3 PNG가 열립니다.
+>
+> 이 기록에는 장면과 버전, 모델 `public-mock-v1`, 시드 `4143`, 생성 시각, 출처와 라이선스가 들어 있습니다. 이 후보에는 미리 넣어 둔 오류가 없어서 `expected_sample_issue`가 `null`입니다. 검증기는 이름이 중복되거나 빠졌는지 확인하고, 폴더의 실제 파일명까지 목록과 대조합니다.
 
 **보여 줄 것** · [사막 관측소 v3의 생성 기록](../fixtures/t01_candidates_manifest.json#L134-L145)에서 `asset_id`와 `filename`을 읽고 [같은 이름의 PNG](../fixtures/t01_candidates/scene_04__prompt_v3.png)를 엽니다. 전체 수량은 [검증 로그 3번째 줄](validation.txt#L3)에서 확인합니다.
 
 <details>
 <summary>코드와 자세한 근거</summary>
-
-**추가로 열어 볼 곳** · [매니페스트의 사막 관측소 v3 한 행](../fixtures/t01_candidates_manifest.json#L134-L145) → [그 행이 가리키는 PNG](../fixtures/t01_candidates/scene_04__prompt_v3.png).
 
 **화면에서 짚기** · `asset_id`는 `scene_04__prompt_v3`, `filename`은 끝에 `.png`가 붙은 경로, `seed_or_request_id`는 `4143`이다. 아래쪽의 `source`는 `public_procedural_rule`, `license`는 `CC0-1.0`, `expected_sample_issue`는 `null`이다. 전체 18건이 일대일인 증거는 [검증 출력의 3번째 줄](validation.txt#L3)에서 보여 준다.
 
@@ -49,14 +49,14 @@
 
 ### 3. 검사·검수·최종 카드·서비스 결과를 어디서 확인하나요?
 
-**답변** · “모의 후보 18장의 규격 검사, 이미지 검수, 최종 판정은 각각 JSON에 있습니다. 최종 카드는 6장입니다. 실제 서비스에서는 사막 관측소 후보를 4장 만들고 따로 기록했습니다.”
+> 후보 18장의 파일 규격은 `reports/spec_check.json`, 이미지에서 확인한 요소와 점수는 `reviews/review_records.json`, 최종 판정은 `reports/review_summary.json`에 있습니다. 같은 후보 ID를 따라가면 왜 통과하거나 떨어졌는지 알 수 있습니다. 뽑힌 여섯 장은 `outputs/final/`에 있습니다.
+>
+> ImageGen으로 만든 사막 관측소는 v1·v2·v3와 v2 수정본까지 네 장입니다. `fixtures/service_candidates_manifest.json`에서 요청 문장과 원본 경로를 찾고, 같은 ID로 `reviews/service_review_records.json`에서 점수를 확인합니다. 최종 여섯 장은 Pillow로 만든 18장에서 골랐습니다.
 
-**보여 줄 것** · [규격 검사](spec_check.json) · [이미지 검수](../reviews/review_records.json) · [최종 선택 6건](review_summary.json#L313-L320) · [최종 카드](../outputs/final/) · [서비스 원본](../fixtures/service_candidates/)과 [서비스 검수](../reviews/service_review_records.json).
+**보여 줄 것** · [규격 검사](spec_check.json) · [이미지 검수](../reviews/review_records.json) · [최종 선택 6건](review_summary.json#L313-L320) · [최종 카드](../outputs/final/) · [서비스 원본](../fixtures/service_candidates/) · [서비스 요청 목록](../fixtures/service_candidates_manifest.json) · [서비스 검수](../reviews/service_review_records.json).
 
 <details>
 <summary>코드와 자세한 근거</summary>
-
-**추가로 열어 볼 곳** · 평가자가 물어본 파일만 아래 표에서 바로 연다.
 
 | 보여 달라고 한 것 | 바로 열 링크 | 화면에서 짚을 값 |
 | --- | --- | --- |
@@ -73,14 +73,14 @@
 
 ### 4. 점수 기준을 먼저 정했다는 증거와 재실행 안내는 어디에 있나요?
 
-**답변** · “검수 기준은 `e07ec31`에서 먼저 기록했고, 후보 PNG는 이후 `a09ff57`에서 올렸습니다. 설치부터 재실행까지의 명령과 서비스 한도·약관 확인 기록은 README에 있습니다.”
+> 검수 기준을 먼저 기록했습니다. `e07ec31`에서 품질 보고서에 항목별 0·1·2점 기준을 넣었고, 이후 `a09ff57`에서 후보 PNG를 올렸습니다. 중간에 팔레트 계산법을 바꾼 이유도 보고서에 남아 있습니다. 보고서는 검수 기준, 버전 비교, 선택 근거, 실패 분석, AI 제안 검증 순서입니다.
+>
+> README에는 설치부터 생성·검사·검수·선별·검증까지 다시 실행할 명령이 있습니다. 서비스 절에는 2026년 12월 8일에 확인한 이용 한도와 약관이 있습니다. 이번 ImageGen 실험은 별도 구매 없이 진행했고, 사용 한도는 플랜에 따라 달라집니다.
 
 **보여 줄 것** · [기준 커밋](https://github.com/hollith7-web/codyssey-a-n-01/commit/e07ec31) → [후보 커밋](https://github.com/hollith7-web/codyssey-a-n-01/commit/a09ff57) · [품질 보고서](QUALITY_REPORT.md) · [설치와 실행](../README.md#설치) · [서비스 확인일과 이용 조건](../README.md#L95).
 
 <details>
 <summary>코드와 자세한 근거</summary>
-
-**추가로 열어 볼 곳** · [기준을 넣은 커밋 `e07ec31`](https://github.com/hollith7-web/codyssey-a-n-01/commit/e07ec31) → [PNG를 넣은 커밋 `a09ff57`](https://github.com/hollith7-web/codyssey-a-n-01/commit/a09ff57). 첫 화면에서 `reports/QUALITY_REPORT.md`, 둘째 화면에서 `fixtures/t01_candidates/` 아래 PNG를 가리킨다.
 
 **추가 요청이 나오면** · 설치는 [README 설치](../README.md#설치), 실행 순서는 [README 명령](../README.md#후보-생성과-선별), 서비스 한도·약관 확인일은 [서비스 조건 문단](../README.md#L95)으로 바로 간다.
 
@@ -95,14 +95,14 @@
 
 ### 5. 생성기·브리프 변수·검사·선별을 어디서 설명하고, AI 사용 범위는 어떻게 밝히나요?
 
-**답변** · “과제에서 제공한 생성기 뼈대와 공개 생성 규칙을 바탕으로 AI로 구현했습니다. 브리프를 템플릿과 렌더 설정에 넣고, Pillow로 카드를 그린 뒤, 검사와 검수 결과를 합쳐 한 장씩 고릅니다.”
+> 과제에서 제공한 부분은 Pillow로 배경·도형·아이콘을 그리는 규칙과 생성기 뼈대입니다. 저는 프로젝트 구현 전반을 AI에 맡겼습니다. 완성된 저장소에는 여섯 장면을 세 버전씩 생성하는 반복문, 파일 검사, 검수 결과를 합쳐 장면당 한 장을 고르는 코드가 들어 있습니다.
+>
+> 예를 들어 브리프의 망원경은 서비스 문장에서는 ‘망원경’으로 들어가고, Pillow에는 `triangle`로 전달됩니다. 생성기가 그 결과를 PNG로 저장하면 검사기가 파일을 열어 규격을 확인합니다. 선별기는 같은 후보 ID로 검사 결과와 검수 기록을 합쳐 네 조건을 통과한 후보 중 최고점을 고릅니다.
 
-**보여 줄 것** · [프롬프트에 값 넣는 줄](../scripts/t01.py#L87-L91) → [PNG 그리는 줄](../scripts/generate_t01_public_samples.py#L263-L270) → [규격 검사](../scripts/check_t01_candidates.py#L11-L23) → [최종 선택](../scripts/review_t01_candidates.py#L179-L185). 본인이 직접 맡은 부분을 물으면 직접 수행한 작업만 말합니다.
+**보여 줄 것** · [구현 커밋](https://github.com/hollith7-web/codyssey-a-n-01/commit/a09ff57) · [프롬프트에 값 넣는 줄](../scripts/t01.py#L87-L91) → [PNG 그리는 줄](../scripts/generate_t01_public_samples.py#L263-L270) → [규격 검사](../scripts/check_t01_candidates.py#L11-L23) → [최종 선택](../scripts/review_t01_candidates.py#L179-L185). 본인이 직접 맡은 부분을 물으면 직접 수행한 작업만 말합니다.
 
 <details>
 <summary>코드와 자세한 근거</summary>
-
-**추가로 열어 볼 곳** · 평가자가 골라 준 기능의 진입점만 연다. 전체 스크립트에서 검색할 필요 없이 아래 줄을 짚으면 된다.
 
 | 질문 | 화면에 띄울 코드 | 한 문장으로 설명 |
 | --- | --- | --- |
@@ -124,14 +124,14 @@
 
 ### 6. 시드는 어디서 만들고, 왜 같은 후보를 다시 생성할 수 있나요?
 
-**답변** · “사막 관측소 v3의 시드는 `4100 + 4 × 10 + 3 = 4143`입니다. 같은 설정과 환경에서 이 값으로 난수를 시작하면 그림에 쓰는 위치와 질감 값도 같아집니다. 실제로 두 번 생성한 PNG 18쌍이 모두 일치했습니다.”
+> 시드는 그림을 그릴 때 쓰는 난수의 시작값입니다. 생성 루프에서 기본값에 장면 번호의 10배와 버전 번호를 더합니다. 사막 관측소 v3는 `4100 + 4 × 10 + 3 = 4143`이고, 이 값을 `random.Random(seed)`에 넘깁니다.
+>
+> 후보마다 난수 생성기를 새로 만들고 중심 도형 위치, 아이콘 자리, 질감 순으로 값을 뽑습니다. 같은 코드와 설정, 같은 실행 환경에서 같은 시드를 쓰면 이 순서와 값이 같아집니다. 실제로 두 폴더에 따로 생성한 PNG 18쌍이 바이트까지 일치했습니다. 버전을 바꾸면 시드도 달라져 아이콘 자리가 달라질 수 있습니다.
 
 **보여 줄 것** · [시드 계산](../scripts/generate_t01_public_samples.py#L253) → [`random.Random(seed)` 호출](../scripts/generate_t01_public_samples.py#L263-L266) → [생성 기록의 4143](../fixtures/t01_candidates_manifest.json#L134-L145).
 
 <details>
 <summary>코드와 자세한 근거</summary>
-
-**추가로 열어 볼 곳** · [시드 공식 한 줄](../scripts/generate_t01_public_samples.py#L253) → [그 값을 사용하는 `random.Random(seed)`](../scripts/generate_t01_public_samples.py#L263-L266) → [생성 기록의 `4143`](../fixtures/t01_candidates_manifest.json#L134-L145).
 
 **화면에서 짚기** · `4100 + 4 × 10 + 3 = 4143`이라고 말하고, 이 값이 난수 생성기의 시작점이라고 설명한다. 사본의 서로 다른 출력 폴더 두 곳에서 같은 명령으로 생성한 PNG 18쌍을 비교했고, 18쌍 모두 바이트가 일치했다.
 
@@ -142,14 +142,14 @@
 
 ### 7. 규격 검사에서 매니페스트의 예시 오류 필드를 읽나요?
 
-**답변** · “아니요. 검사기는 매니페스트에서 파일 경로를 가져와 PNG를 직접 엽니다. 오류 설명을 지워도 안개 낀 항구 v1의 실제 크기는 768×1024라서 그대로 탈락했습니다.”
+> 아니요. 규격을 판정할 때는 매니페스트에서 `filename`으로 파일을 찾고, Pillow로 열어 형식·크기·색상 모드를 읽습니다. `expected_sample_issue`는 생성기가 넣어 둔 오류를 설명하는 메모입니다.
+>
+> 확인용 사본에서 안개 낀 항구 v1의 오류 설명을 지우고, 정상인 사막 관측소 v3에는 가짜 오류 설명을 넣었습니다. 검사 결과는 두 번 모두 17장 통과, 1장 탈락이었고 결과 JSON도 같았습니다. 실제 너비가 768픽셀인 항구 v1만 `size_mismatch`로 떨어졌습니다.
 
 **보여 줄 것** · [파일 경로를 읽는 줄](../scripts/check_t01_candidates.py#L30-L33) → [크기 검사](../scripts/check_t01_candidates.py#L11-L23) → [768×1024 탈락 기록](spec_check.json#L35-L46).
 
 <details>
 <summary>코드와 자세한 근거</summary>
-
-**추가로 열어 볼 곳** · [파일 경로를 읽는 두 줄](../scripts/check_t01_candidates.py#L30-L33) → [크기와 실패 이유를 결정하는 줄](../scripts/check_t01_candidates.py#L11-L23) → [실제 규격 탈락 행](spec_check.json#L35-L46).
 
 **화면에서 짚기** · 마지막 링크의 `size: [768, 1024]`와 `reasons: ["size_mismatch"]`를 같이 읽는다. 사본에서 이 후보의 오류 라벨을 `null`로 바꿨을 때도 두 값은 그대로였다.
 
@@ -162,14 +162,14 @@
 
 ### 8. 같은 장면의 모의 v1과 v3 점수는 어디서 어떻게 달라졌나요?
 
-**답변** · “사막 관측소 v1은 4점, v3는 7점입니다. v3의 왼쪽 위 빛 때문에 조명이 0점에서 2점, 고운 종이 입자 때문에 재질이 1점에서 2점이 됐습니다. 팔레트와 구도 점수는 그대로입니다.”
+> 사막 관측소는 v1이 4점, v3가 7점입니다. 3점 차이 중 2점은 조명, 1점은 재질에서 났습니다. `light`가 `none`에서 `top_left`로 바뀌어 왼쪽 위에 부드러운 빛이 보입니다. `grain`도 `dots`에서 `paper`로 바뀌어 굵은 점 대신 고운 입자가 보입니다.
+>
+> 팔레트는 두 장 모두 기준에 맞는 픽셀이 80%를 넘어 2점입니다. 구도는 두 장 모두 1점입니다. v3에서도 삼각형과 원이 오른쪽에 몰려 있어 여백이 한쪽으로 치우쳤습니다.
 
 **보여 줄 것** · [v1 PNG](../fixtures/t01_candidates/scene_04__prompt_v1.png)와 [v3 PNG](../fixtures/t01_candidates/scene_04__prompt_v3.png)를 나란히 띄우고 [v1 점수](../reviews/review_records.json#L638-L681), [v3 점수](../reviews/review_records.json#L784-L829)를 보여 줍니다.
 
 <details>
 <summary>코드와 자세한 근거</summary>
-
-**추가로 열어 볼 곳** · [모의 v1 점수와 근거](../reviews/review_records.json#L638-L681) · [모의 v3 점수와 근거](../reviews/review_records.json#L784-L829). 그림을 같이 띄우고 아래 두 곳을 가리킨다.
 
 | v1 · 4점 | v3 · 7점 |
 | --- | --- |
@@ -190,14 +190,14 @@
 
 ### 9. 최종 카드 한 장을 어떤 판정 근거로 골랐나요?
 
-**답변** · “사막 관측소 v3는 PNG 규격을 통과했고, 망원경과 돔이 둘 다 있고, 워터마크가 없습니다. 스타일은 7점으로 합격선 6점을 넘었습니다. 네 조건을 통과해 그 장면의 최종 카드로 뽑혔습니다.”
+> 사막 관측소에서는 v3만 네 조건을 모두 통과했습니다. 1024×1024 RGB PNG이고, 망원경 삼각형과 돔 원이 둘 다 보입니다. 실제 로고와 워터마크도 없습니다. 색상 2점, 조명 2점, 구도 1점, 재질 2점으로 총 7점이라 합격선 6점을 넘었습니다.
+>
+> 같은 장면에서 v1과 v2는 모두 4점입니다. 특히 v2는 규격과 내용은 통과했지만 점수가 부족했습니다. 그래서 선별 요약에서 v3에만 `select`가 붙고 그 PNG가 최종 폴더에 복사됐습니다.
 
-**보여 줄 것** · [v3 판정 한 행](review_summary.json#L193-L211)에서 `checks` 네 개가 모두 `true`이고 `decision`이 `select`인지 보여 줍니다. 그다음 [최종 카드](../outputs/final/scene_04__prompt_v3.png)를 엽니다.
+**보여 줄 것** · [v1·v2·v3 판정 비교](review_summary.json#L157-L209)의 v3 기록에서 `checks` 네 개가 모두 `true`이고 `decision`이 `select`인지 보여 줍니다. 그다음 [최종 카드](../outputs/final/scene_04__prompt_v3.png)를 엽니다.
 
 <details>
 <summary>코드와 자세한 근거</summary>
-
-**추가로 열어 볼 곳** · [사막 관측소 v3 한 행](review_summary.json#L193-L211). `checks`의 참 네 개 → `style_score: 7` → `decision: "select"` 순서로 보여 준다.
 
 **코드로 한 번 더 답하기** · [조건식](../scripts/review_t01_candidates.py#L159-L164)에서 v3의 기록을 대입하면 `True`, `2 == 2`, `not []`, `7 >= 6`이 모두 참이다. [장면별 최종 선택](review_summary.json#L313-L320)의 `scene_04`와 [실제 최종 PNG](../outputs/final/scene_04__prompt_v3.png)로 마무리한다.
 
@@ -208,7 +208,9 @@
 
 ### 10. 실패 후보 한 건을 ID로 끝까지 추적할 수 있나요?
 
-**답변** · “네. `scene_04__prompt_v1`입니다. 파일 규격은 맞았지만, 이미지 아래에 `SAMPLE` 워터마크가 있어 탈락했습니다. 최종으로 뽑힌 건 워터마크가 없는 v3입니다.”
+> 사막 관측소 v1이 두 가지 이유로 탈락했습니다. **하단에 `SAMPLE` 워터마크가 있었고, 스타일이 4점으로 합격선 6점에 못 미쳤습니다.** 후보 ID는 `scene_04__prompt_v1`입니다.
+>
+> 생성 목록에서 이 ID의 파일을 열면 아래쪽 글자가 보입니다. 같은 ID의 규격 기록은 1024×1024 PNG라서 통과입니다. 워터마크는 그림을 보고 적은 검수 기록에 나옵니다. 선별 결과에는 금지 요소와 스타일 두 조건이 모두 실패로 표시돼 있습니다. 이 원본은 실패 사례로 보관했고, 워터마크가 없고 7점인 `scene_04__prompt_v3`를 최종 카드로 골랐습니다.
 
 **보여 줄 것**
 
@@ -228,16 +230,25 @@
 
 ### 11. 수정한 AI 제안 하나와, 수정 결과를 확인한 검사는 무엇인가요?
 
-**답변** · “AI가 제안한 **색상 검사**를 고쳤습니다. 두 색만 기준으로 삼던 방식에서, 두 색을 섞은 중간색도 인정하도록 바꿨습니다. **패키지 검증기**로 후보 PNG 18장의 색상 점수와 비율을 다시 계산해, 저장해 둔 값과 일치하는 걸 확인했습니다.”
+> 수정한 건 **AI가 제안한 색상 검사 기준**입니다. 처음에는 픽셀이 지정한 두 색 중 하나와 비슷해야 통과했습니다. 그런데 배경을 그릴 때 두 색을 섞으니까, 의도한 중간색도 검사에서 빠졌습니다. 그래서 두 색 사이의 혼합색까지 비교 대상에 넣었습니다.
+>
+> 같은 사막 관측소 v3에 두 계산법을 적용하면 기준에 든 픽셀 비율이 **46.17%에서 98.15%로** 바뀝니다. 바뀐 기준으로 팔레트는 2점입니다. 마지막으로 `validate_t01_package.py`가 후보 18장의 픽셀을 다시 읽고 점수와 비율을 검수 기록과 대조했습니다. 검증 로그에 ‘규격과 팔레트 실측 일치’로 통과했습니다.
 
-**보여 줄 것** · [처음 기준과 수정 기준 한 행](QUALITY_REPORT.md#L42) → [수정한 색상 계산](../scripts/review_t01_candidates.py#L21-L39) → [재계산 코드](../scripts/validate_t01_package.py#L66-L70) → [검증 로그의 ‘규격과 팔레트 실측 일치’](validation.txt#L3).
+**보여 줄 것** · [AI 제안 검증](QUALITY_REPORT.md#ai-제안-검증) · [기준 변경 이력](QUALITY_REPORT.md#기준-변경-이력) → [수정한 색상 계산](../scripts/review_t01_candidates.py#L21-L39) → [재계산 코드](../scripts/validate_t01_package.py#L66-L70) → [검증 로그의 ‘규격과 팔레트 실측 일치’](validation.txt#L3).
 
 <details>
 <summary>코드와 자세한 근거</summary>
 
-**추가로 열어 볼 곳** · [이전 기준과 변경 사유 한 행](QUALITY_REPORT.md#L39-L42) → [새로 계산하는 코드](../scripts/review_t01_candidates.py#L21-L39) → [실제 PNG에서 재계산한 검증 출력](validation.txt#L3-L4).
+**같은 이미지에 두 기준을 적용한 결과** · [사막 관측소 v3 원본](../fixtures/t01_candidates/scene_04__prompt_v3.png)의 1,048,576픽셀에 [보고서의 변경 전후 기준](QUALITY_REPORT.md#L42)을 각각 적용했다. 두 방식 모두 RGB 거리 한도는 58이다.
 
-**쉽게 그려서 설명하기** · 종이에 ‘어두운 색 — 중간색 — 밝은 색’을 그린다. 기존 방식은 양 끝과 비교해서 가운데도 멀다고 셌고, 지금은 선 위에서 픽셀에 가장 가까운 색을 찾는다. 코드에서는 `projection`이 선 위의 위치, `distance_squared`가 그 위치까지의 거리다.
+| 비교 대상 | 기준 안에 든 픽셀 | 비율 |
+| --- | ---: | ---: |
+| 지정한 두 색 중 가까운 색 | 484,101개 | 46.17% |
+| 두 색과 그 사이의 혼합색 중 가까운 색 | 1,029,158개 | 98.15% |
+
+이 표는 현재 PNG로 두 공식을 비교한 결과다. 패키지 검증기는 현재 공식의 측정값이 저장된 값과 일치하는지 검사한다.
+
+**쉽게 그려서 설명하기** · 종이에 ‘어두운 색 — 중간색 — 밝은 색’을 그린다. 기존 방식은 양 끝과 비교해서 가운데도 멀다고 셌고, 지금은 선 위에서 픽셀에 가장 가까운 색을 찾는다. 코드에서는 `projection`이 선 위의 위치, `distance_squared`가 그 위치까지 거리의 제곱이다.
 
 - **수정 원리** · [배경 그리기](../scripts/generate_t01_public_samples.py#L35-L43)는 행별로 대표색을 섞는다. [`palette_score()`](../scripts/review_t01_candidates.py#L21-L39)는 픽셀을 두 대표색 사이의 선분에 투영하고, RGB 거리 58 이내의 픽셀을 센다. 가까운 픽셀 비율이 80% 이상이면 2점, 60% 이상 80% 미만이면 1점, 60% 미만이면 0점이다.
 - **확인할 출력** · [후보 검증 코드](../scripts/validate_t01_package.py#L52-L71)는 색 비율과 점수를 18장 모두 재계산한다. [검증 로그](validation.txt)에서 후보 18장의 규격·팔레트 실측 일치와 최종 6장 평균 7.50을 찾는다. [AI 제안 검증](QUALITY_REPORT.md#ai-제안-검증)에는 변경 이유와 기록을 일부러 바꾼 사본에서 검증이 실패한 사례도 있다. 구두 답변에서는 저장소 기록과 자신이 직접 재실행한 범위를 구분해서 말한다.
@@ -246,14 +257,20 @@
 
 ### 12. 합격선을 바꿔 검수·선별만 다시 실행하면 무엇이 달라지나요?
 
-**답변** · “6점으로 해도 7점으로 해도 최종 카드는 같은 v3 여섯 장입니다. v1·v2는 모두 5점 이하이고 v3는 모두 7점 이상이라, 합격선을 7점으로 올려도 빠지는 카드가 없습니다.”
+> 기존 이미지와 검수 기록을 그대로 두고 `review_t01_candidates.py`에서 `--style-min`만 6과 7로 바꿔 판정했습니다. 두 번 모두 조건을 통과한 후보는 6장이고, 장면별 최종 선택도 같은 v3 여섯 장입니다.
+>
+> 합격선을 올릴 때 빠질 수 있는 건 정확히 6점인 후보입니다. 여기서는 v1·v2가 최고 5점이고 v3는 세 장이 7점, 세 장이 8점이라 6점 후보가 없습니다. 8점으로 올리면 앞 세 장면만 남고 뒤 세 장면은 다시 만들어야 합니다.
 
-**보여 줄 것** · [6점에서 뽑힌 6장](review_summary.json#L313-L320)과 [7점에서 뽑힌 6장](review_summary_style7.json#L313-L320)을 나란히 엽니다. 두 판정의 실행 명령과 8점일 때 결과는 아래에 있습니다.
+**보여 줄 것** · [6점에서 뽑힌 6장](review_summary.json#L313-L320)과 [7점에서 뽑힌 6장](review_summary_style7.json#L313-L320)을 나란히 엽니다. 평가자가 7점을 지정하면 아래 명령으로 선별만 다시 실행합니다.
+
+```powershell
+python -X utf8 scripts/review_t01_candidates.py --style-min 7 --output reports/review_summary_style7.json --final-dir outputs/final_style7
+```
 
 <details>
 <summary>코드와 자세한 근거</summary>
 
-**추가로 열어 볼 곳** · [6점 실행의 최종 ID](review_summary.json#L313-L320)와 [7점 실행의 최종 ID](review_summary_style7.json#L313-L320)를 나란히 연다. 같은 사막 관측소 v3에서 [6점 판정](review_summary.json#L193-L211)과 [7점 판정](review_summary_style7.json#L193-L211)의 `checks.style`이 둘 다 참인 것도 보여 준다.
+[6점 판정](review_summary.json#L193-L209)과 [7점 판정](review_summary_style7.json#L193-L209)에서 사막 관측소 v3의 네 조건이 모두 참인지 비교한다.
 
 **“그럼 8점이면?”이라고 물으면** · 실제 코드로 다시 계산했을 때 8점을 받은 `scene_01`~`scene_03`만 선택됐다. 7점인 `scene_04`~`scene_06`은 장면 내 합격 후보가 없어 `regenerate`가 됐다. [합격선 비교와 선택 규칙](../scripts/review_t01_candidates.py#L153-L202)
 
@@ -271,14 +288,14 @@ python -X utf8 scripts/review_t01_candidates.py --style-min 7 --output reports/r
 
 ### 13. 코드가 매긴 점수와 사람이 판단한 점수는 어떻게 구분하나요?
 
-**답변** · “사막 관측소 v3의 색상 2점은 코드가 계산했습니다. 기준에 드는 픽셀이 약 98.15%였기 때문입니다. 조명 2점은 사람이 확인하는 항목입니다. 기록에는 왼쪽 위에 빛이 보이고 아이콘 테두리가 유지됐다고 적혀 있습니다.”
+> 검수 기록의 `mode.style`을 보면 팔레트는 `auto`, 조명·구도·재질은 `human`입니다. 사막 관측소 v3에서 코드는 지정한 색 범위에 드는 픽셀을 약 98.15%로 계산했습니다. 80% 이상이면 2점이라 팔레트가 2점입니다.
+>
+> 조명은 왼쪽 위에서 빛이 들어오면서 삼각형과 원의 테두리도 보여서 2점입니다. 구도는 두 기호가 오른쪽에 몰려 1점입니다. 사람이 따로 매긴 팔레트 2점은 코드와 비교하려고 기록한 값이고, 총점에는 자동 팔레트 점수를 한 번만 더합니다.
 
 **보여 줄 것** · [v3 검수 한 행](../reviews/review_records.json#L784-L829)에서 `palette: auto`와 `lighting: human`을 먼저 짚고, 팔레트 비율과 조명 근거를 각각 보여 줍니다.
 
 <details>
 <summary>코드와 자세한 근거</summary>
-
-**추가로 열어 볼 곳** · [사막 관측소 v3 검수의 방식과 점수](../reviews/review_records.json#L784-L829) → [자동 팔레트 계산의 마지막 줄](../scripts/review_t01_candidates.py#L34-L39).
 
 **화면에서 짚기** · `mode.style.palette: "auto"`와 `style_metrics.palette: 0.9814815521240234`를 읽는다. 이 값은 1,048,576개 픽셀 중 1,029,158개가 색상 기준 안에 들어왔다는 뜻이다. 이어서 `lighting: "human"`과 조명 근거를 보여 주며, 사진에서 왼쪽 위 밝은 부분과 또렷한 아이콘 테두리를 짚는다.
 
@@ -289,14 +306,14 @@ python -X utf8 scripts/review_t01_candidates.py --style-min 7 --output reports/r
 
 ### 14. 실제 ImageGen v1과 v3는 어떻게 달랐고, 프롬프트를 어디서 더 고치겠나요?
 
-**답변** · “실제 ImageGen에서 사막 관측소 v1은 5점, v3는 8점입니다. v1에는 하단 제목과 보조 패널이 있었고, v3에서는 왼쪽 위 빛과 모래의 고운 질감이 눈에 띄었습니다. 더 구체적으로 지시하려면 ‘왼쪽 위에서 부드러운 호박색 빛’과 ‘하늘과 모래에 고운 종이 입자’를 적으면 됩니다. 실제 v2를 그렇게 다시 생성했을 때 4점에서 8점이 됐습니다.”
+> ImageGen으로 만든 사막 관측소는 v1이 5점, v3가 8점입니다. 둘 다 망원경과 돔이 있고 금지 요소도 없었습니다. v1은 하단 제목과 보조 그림에 시선이 나뉘었습니다. v3에는 두 사물의 윤곽을 강조하고 왼쪽 위 빛과 고운 입자를 넣으라고 적었습니다. 결과에서 두 사물이 좌우로 분리됐고, 하늘과 모래의 질감이 보였습니다.
+>
+> v1을 다시 요청한다면 ‘제목과 보조 패널을 빼고, 망원경과 돔을 한 장면에 좌우로 배치해 주세요’라고 쓰겠습니다. 실제로 다시 생성해 본 건 v2입니다. 왼쪽 위의 호박색 빛과 하늘·사구의 고운 종이 입자를 지정했을 때 4점에서 8점이 됐습니다.
 
-**보여 줄 것** · [서비스 v1 원본](../fixtures/service_candidates/scene_04__prompt_v1__service.png) · [서비스 v3 원본](../fixtures/service_candidates/scene_04__prompt_v3__service.png) · [v2를 다시 만들 때 추가한 문장](../fixtures/service_candidates_manifest.json#L54) · [세 결과의 점수 비교](QUALITY_REPORT.md#실제-이미지-생성-서비스-비교).
+**보여 줄 것** · [v1 요청](../fixtures/service_candidates_manifest.json#L12) · [v3 요청](../fixtures/service_candidates_manifest.json#L40) · [v1 검수](../reviews/service_review_records.json#L3-L52) · [v3 검수](../reviews/service_review_records.json#L147-L196) · [서비스 v1 원본](../fixtures/service_candidates/scene_04__prompt_v1__service.png) · [서비스 v3 원본](../fixtures/service_candidates/scene_04__prompt_v3__service.png) · [v2를 다시 만들 때 추가한 문장](../fixtures/service_candidates_manifest.json#L54) · [세 결과의 점수 비교](QUALITY_REPORT.md#실제-이미지-생성-서비스-비교).
 
 <details>
 <summary>코드와 자세한 근거</summary>
-
-**추가로 열어 볼 곳** · [실제 v1 입력 한 줄](../fixtures/service_candidates_manifest.json#L12) · [실제 v3 입력 한 줄](../fixtures/service_candidates_manifest.json#L40) · [조명·입자를 더 구체화한 v2 재생성 입력](../fixtures/service_candidates_manifest.json#L54). 같은 차이를 아래 이미지에서 짚는다.
 
 | 서비스 v1 · 5점 | 서비스 v3 · 8점 |
 | --- | --- |
